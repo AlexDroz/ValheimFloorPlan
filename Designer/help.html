@@ -147,7 +147,7 @@
     <div class="card">
       <h1>Valheim Floor Plan Designer v2.1.6 - User Guide</h1>
       <p class="muted">Web version (.vfp compatible)</p>
-      <p>Create and edit floor plans, then save them as <code>.vfp</code> files for your Valheim mod workflow.</p>
+      <p>Create and edit floor plans, then save them as <code>.vfp</code> files for your Valheim mod workflow, or open and edit the levels of a <code>.vpfset</code> preset bundle.</p>
     </div>
 
     <div class="card">
@@ -173,7 +173,7 @@
         <li>The Designer keeps up to <strong>3 level layouts</strong> in memory: <code>Level 1</code>, <code>Level 2</code>, and <code>Level 3</code>.</li>
         <li>Use level buttons under the canvas to switch active editing level quickly.</li>
         <li>Keyboard shortcut: <code>Alt+1</code>, <code>Alt+2</code>, <code>Alt+3</code> switches active level.</li>
-        <li><code>Open</code>, <code>Save</code>, and <code>Save As</code> always apply to the <strong>currently active level</strong>.</li>
+        <li><code>New</code>, <code>Clear</code>, <code>Save</code>, and <code>Save As</code> always apply to the <strong>currently active level</strong>. <code>Open</code> does too for a <code>.vfp</code>; opening a <code>.vpfset</code> bundle fills all three levels. <code>Close</code> and the bundle buttons work on all levels.</li>
         <li>Each level maintains independent grid size, pieces, filename, and dirty state.</li>
       </ul>
     </div>
@@ -194,14 +194,14 @@
     <div class="card">
       <h2>File Operations</h2>
       <ul>
-        <li><code>New</code>: clears current design.</li>
-        <li><code>Clear</code>: removes all pieces from the current grid but keeps current rows and columns.</li>
+        <li><code>New</code>: clears the active level's design and file name.</li>
+        <li><code>Clear</code>: removes all pieces from the active level but keeps its rows, columns and file name.</li>
         <li><code>Open</code>: loads a <code>.vfp</code> file into the active level, or a <code>.vpfset</code> bundle into all levels.</li>
-        <li><code>Save</code>: writes to the currently opened/saved file handle.</li>
-        <li><code>Save As</code>: choose a new output file.</li>
+        <li><code>Save</code>: writes the active level to the file it was opened from or last saved to (asks for a file name the first time).</li>
+        <li><code>Save As</code>: saves the active level to a new <code>.vfp</code> file.</li>
         <li><code>Close</code>: closes all three levels and any open bundle and resets the Designer. If anything is unsaved it asks first: save (the bundle, or each unsaved level) and close, discard and close, or cancel. If a save is canceled, nothing is closed.</li>
       </ul>
-      <p class="muted">In Chrome/Edge, the app can remember your last folder for Open/Save dialogs.</p>
+      <p class="muted">In Chrome/Edge, the app can remember your last folder for Open/Save dialogs. The <code>Help</code> button (top of the panel, next to the version) opens this page.</p>
     </div>
 
     <div class="card">

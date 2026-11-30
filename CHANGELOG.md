@@ -2,9 +2,12 @@
 
 ## 2.1.7
 
-- **The Designer is now online:** open it at https://alexdroz.github.io/ValheimFloorPlan/ — no install, no local web server or scripts to run. It still runs entirely in your browser and your plans stay on your computer.
+- **The Designer is now online:** open it at [alexdroz.github.io/ValheimFloorPlan](https://alexdroz.github.io/ValheimFloorPlan/) — no install, no local web server or scripts to run. It still runs entirely in your browser and your plans stay on your computer.
 - The Designer is no longer bundled in the Thunderstore package, which now contains only the mod DLL and sample plans. The Designer source remains available on [GitHub](https://github.com/AlexDroz/ValheimFloorPlan/tree/master/Designer) for anyone who prefers to run it locally.
 - **Designer opens and saves `.vpfset` preset bundles.** Opening a bundle loads all of its levels into Levels 1-3 at once. The new **Save Bundle** / **Save Bundle As** buttons write the edited levels back with the bundle's mod settings preserved exactly.
+  - Unsaved bundle changes are tracked separately from saving individual levels: the bundle name shows a `*`, and the browser warns before you close the tab until the bundle itself is saved.
+- **New Designer Close button:** closes all levels and any open bundle. If anything is unsaved it first offers to save (the bundle, or each unsaved level), discard, or cancel.
+- Designer File panel tidied: bundle buttons have their own amber section, long file names wrap, and **Help** moved next to the version number.
 - No gameplay changes from 2.1.6.
 
 ## 2.1.6

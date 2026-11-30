@@ -17,7 +17,7 @@ Valheim Floor Plan has two components:
 
 **Demo video:** https://youtu.be/jz39KSSfhJ0
 
-**Join the community on Discord:** https://discord.gg/ex2HNJAc — share screenshots of your builds, ask questions, and see what others have created with Valheim Floor Plan.
+**Join the community on Discord:** https://discord.gg/hsYMsUMyPv — share screenshots of your builds, ask questions, and see what others have created with Valheim Floor Plan.
 
 **Included in this package:**
 - The mod DLL (installed automatically under `BepInEx/plugins`)
@@ -146,6 +146,7 @@ Preset bundles let you share/reload a complete setup: Level 1/2/3 `.vfp` files p
 - Bundle format: `.vpfset` (zip container)
 - Bundle output folder: `BepInEx/plugins/RetiredCoders-ValheimFloorPlan/ValheimFloorPlan/PresetBundles/` by default. If `FloorPlanDirectory` is set, bundles are exported to and imported from that folder instead.
 - Key mappings are intentionally **not** included in exported/imported bundle settings.
+- You can also edit a bundle's levels in the [Designer](https://alexdroz.github.io/ValheimFloorPlan/): **Open** the `.vpfset`, edit, then **Save Bundle**. The bundle's settings are written back unchanged — change them in-game (`Shift+F8`) and re-export if needed.
 
 **Note:** when a bundle is imported, the extracted `.vfp` files are written into a subfolder named after the bundle inside the bundle output folder, and `FloorPlanFile`/`FloorPlanFileLevel2`/`FloorPlanFileLevel3` are updated to those full extracted paths. If you are using `FloorPlanDirectory`, you may want to move the extracted files into your directory and update the file fields to bare filenames afterwards.
 
@@ -408,11 +409,11 @@ Round houses, multi-arc layouts, and multi-level curved stone builds using the F
 ## Package contents include:
 
 - `BepInEx/plugins/ValheimFloorPlan/ValheimFloorPlan.dll`
-- `samples/...` (example `.vfp` plans)
+- `samples/...` (example `.vfp` plans and `.vpfset` preset bundles)
 
 ## Notes
 
-- `.vfp` is the contract between the Designer and the mod.
+- `.vfp` is the contract between the Designer and the mod. The Designer also reads and writes `.vpfset` bundles (`level1-3.vfp` + `settings.json`), passing `settings.json` through untouched.
 - Keep the format stable when changing either project.
 - If you evolve the format, update both parser and exporter together.
 

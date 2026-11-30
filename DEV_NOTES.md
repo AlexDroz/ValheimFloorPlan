@@ -3,9 +3,10 @@
 Project-specific implementation notes for ValheimFloorPlan.
 
 ## Source Of Truth
-- Edit `Designer/app.js` for Designer behavior.
+- Edit `Designer/app.js` for Designer behavior (`Designer/vpfset.js` for `.vpfset` zip read/write).
 - Edit `PieceMap.cs` and `FloorPlanBuilder.cs` for runtime placement behavior.
-- Do not treat `artifacts/thunderstore/stage` as source; packaging copies from the root `Designer` folder.
+- Do not treat `artifacts/thunderstore/stage` as source.
+- The Designer is **not** packaged for Thunderstore (avoids manual review). It is hosted on GitHub Pages at https://alexdroz.github.io/ValheimFloorPlan/, deployed from `Designer/` by `.github/workflows/designer-pages.yml`. See `DESIGNER_WORKFLOW.md`.
 
 ## System Overview
 ValheimFloorPlan is a BepInEx mod that reads a `.vfp` design, previews placement in-world, levels terrain under the footprint, and places Valheim building prefabs.
@@ -389,7 +390,8 @@ Side View (vertical progression)
 
 ## Build And Packaging
 - Build task: `Build & Deploy ValheimFloorPlan`.
-- Thunderstore packaging recreates `artifacts/thunderstore/stage` and copies from root `Designer`.
+- Thunderstore packaging (`scripts/Create-ThunderstorePackage.ps1`) recreates `artifacts/thunderstore/stage` with the Release DLL, `manifest.json`, `README.md`, `CHANGELOG.md`, `icon.png` and the loose files in `samples/` (subfolders excluded). Every loose file in `samples/` ships, so keep test files out of it.
+- The Designer deploys separately to GitHub Pages on push to `master` (changes under `Designer/**`).
 
 ## Unreleased Internal Notes
 
