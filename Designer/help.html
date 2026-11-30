@@ -225,25 +225,13 @@
     </div>
 
     <div class="card">
-      <h2>Optional Localhost Mode</h2>
-      <p>You can run this app in two ways:</p>
+      <h2>Where to Run the Designer</h2>
       <ul>
-        <li><code>file:///...</code> (double-click <code>index.html</code>) - simplest startup, basic functionality works.</li>
-        <li><code>http://localhost</code> (local web server) - recommended for best file handling behavior.</li>
+        <li><strong>Online (recommended):</strong> <a href="https://alexdroz.github.io/ValheimFloorPlan/" target="_blank" rel="noopener">alexdroz.github.io/ValheimFloorPlan</a> - nothing to install. The app runs entirely in your browser; plans are opened from and saved to your own computer and are never uploaded.</li>
+        <li><strong>Locally:</strong> download the <code>Designer</code> folder from the <a href="https://github.com/AlexDroz/ValheimFloorPlan" target="_blank" rel="noopener">GitHub repo</a> and either double-click <code>index.html</code> or run <code>StartLocalhost.bat</code> (needs Python or Node.js).</li>
       </ul>
-      <p><strong>Why localhost helps:</strong></p>
-      <ul>
-        <li>Enables secure-context browser APIs such as the File System Access API.</li>
-        <li>Improves Open/Save dialog behavior, including better last-folder recall.</li>
-        <li>Provides more desktop-like save workflows with persistent file handles.</li>
-      </ul>
-      <p><strong>If you do not use localhost:</strong></p>
-      <ul>
-        <li>The app still runs and the editor works.</li>
-        <li>File handling may fall back to simpler browser upload/download flows.</li>
-        <li>Folder memory and direct overwrite behavior can be limited or inconsistent.</li>
-      </ul>
-      <p class="muted">Tip: Use <code>StartLocalhost.bat</code> in the web folder to launch localhost quickly.</p>
+      <p><strong>Best file handling:</strong> use Chrome or Edge on the online version or <code>http://localhost</code>. These secure contexts enable the File System Access API, giving native Open/Save dialogs, last-folder recall and direct overwrite of the file you opened.</p>
+      <p><strong>Opening <code>index.html</code> directly (<code>file:///</code>):</strong> the editor works, but file handling falls back to simpler upload/download flows and folder memory can be limited.</p>
     </div>
   </div>
 

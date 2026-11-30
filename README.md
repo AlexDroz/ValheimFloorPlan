@@ -2,7 +2,7 @@
 
 Build complete multi-level structures in Valheim from pre-designed floor plans.
 
-Anyone who has spent time building in Valheim knows the real effort starts before the first wall goes up — clearing uneven ground, wrestling with terrain spikes, and nudging pieces into alignment one agonising centimetre at a time. **Valheim Floor Plan** takes all of that away. Design your layout in the included browser-based Designer, save it as a `.vfp` plan file, and the mod handles the rest: it levels and blends the terrain, captures a snapshot for instant undo, and places the entire foundation in seconds.
+Anyone who has spent time building in Valheim knows the real effort starts before the first wall goes up — clearing uneven ground, wrestling with terrain spikes, and nudging pieces into alignment one agonising centimetre at a time. **Valheim Floor Plan** takes all of that away. Design your layout in the free browser-based [Designer](https://alexdroz.github.io/ValheimFloorPlan/), save it as a `.vfp` plan file, and the mod handles the rest: it levels and blends the terrain, captures a snapshot for instant undo, and places the entire foundation in seconds.
 
 The Designer supports up to three in-memory level layouts with quick switching, per-level overlay rendering, and cross-level clash hints so you can plan multi-storey builds before committing a single piece. Orientation-sensitive tools — including Beds, Workbenches, and Staircases — show directional arrows so what you see in the Designer matches exactly what gets built in-game. The **FlexiWall** tool lets you draw curved stone walls of any shape — arcs, sweeping curves, and full circles — that are not constrained to the rectangular grid.
 
@@ -10,10 +10,10 @@ Excel-style row/column reference labels run along all four edges of the grid to 
 
 Once you're happy with the design, press the build hotkey, position the preview in-world, and confirm. The mod levels the terrain, places every piece in the right order, and handles scaffold framing for upper floors automatically. For multi-level builds, additional red floating rectangles appear in the preview at each upper-floor height so you can see the full vertical footprint before committing. If something is off, undo restores both pieces and terrain in one keypress — or use the keep-terrain undo (`Ctrl+F9`) to remove pieces while leaving the levelled ground intact.
 
-This package includes two components:
+Valheim Floor Plan has two components:
 
 1. **ValheimFloorPlan mod** — a BepInEx plugin that reads `.vfp` plan files and builds them in-game.
-2. **Valheim Floor Plan Designer** — a browser-based app (included) for creating and editing `.vfp` plan files.
+2. **Valheim Floor Plan Designer** — a browser-based app for creating and editing `.vfp` plan files. It runs online at **https://alexdroz.github.io/ValheimFloorPlan/** — nothing to install. (Source is in the [GitHub repo](https://github.com/AlexDroz/ValheimFloorPlan/tree/master/Designer) if you prefer to run it locally.)
 
 **Demo video:** https://youtu.be/jz39KSSfhJ0
 
@@ -21,7 +21,6 @@ This package includes two components:
 
 **Included in this package:**
 - The mod DLL (installed automatically under `BepInEx/plugins`)
-- The Designer web app (`BepInEx/plugins/ValheimFloorPlan/Designer/`)
 - Sample `.vfp` plans to get started immediately
 
 ## In-Game Configuration Panel
@@ -49,13 +48,7 @@ Hotkeys are shown read-only in the **Keys** tab and cannot be rebound from withi
 
 ## Creating Floor Plans
 
-1. Open the **Designer** to create or edit a plan. It is a local web page installed by Thunderstore Mod Manager. Copy the path below and paste it into your browser address bar to open it:
-
-   ```
-   %APPDATA%\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Default\BepInEx\plugins\RetiredCoders-ValheimFloorPlan\ValheimFloorPlan\Designer\index.html
-
-   e.g.    C:\Users\{Username}\AppData\Roaming\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Default\BepInEx\plugins\RetiredCoders-ValheimFloorPlan\ValheimFloorPlan\Designer\index.html
-   ```
+1. Open the **Designer** at **https://alexdroz.github.io/ValheimFloorPlan/** to create or edit a plan. It runs entirely in your browser — your plans are opened from and saved to your own computer, nothing is uploaded. Chrome or Edge is recommended for the best Open/Save experience.
 2. Save/export a `.vfp` file.
 3. Point the mod config `FloorPlanFile` to that `.vfp` file.
 4. In game, press the build hotkey (default F8) and place the design. A terrain snapshot is taken automatically before placement.
@@ -414,8 +407,6 @@ Round houses, multi-arc layouts, and multi-level curved stone builds using the F
 ## Package contents include:
 
 - `BepInEx/plugins/ValheimFloorPlan/ValheimFloorPlan.dll`
-- `BepInEx/plugins/ValheimFloorPlan/Designer/...`
-- `images/...` (included in the package archive)
 - `samples/...` (example `.vfp` plans)
 
 ## Notes

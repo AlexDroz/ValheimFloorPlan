@@ -45,7 +45,9 @@ $pluginTarget = Join-Path $stageRoot "BepInEx\plugins\ValheimFloorPlan"
 New-Item -ItemType Directory -Path $pluginTarget -Force | Out-Null
 
 Copy-Item $dllPath (Join-Path $pluginTarget "ValheimFloorPlan.dll") -Force
-Copy-Item (Join-Path $repoRoot "Designer") (Join-Path $pluginTarget "Designer") -Recurse -Force
+# The Designer is NOT packaged: it is hosted on GitHub Pages
+# (https://alexdroz.github.io/ValheimFloorPlan/) so the Thunderstore package
+# contains only the mod DLL and data files, with no scripts or web app to review.
 
 Copy-Item (Join-Path $repoRoot "manifest.json") (Join-Path $stageRoot "manifest.json") -Force
 Copy-Item (Join-Path $repoRoot "README.md") (Join-Path $stageRoot "README.md") -Force
@@ -84,7 +86,7 @@ try {
     foreach ($item in Get-ChildItem -Path $stageRoot -Recurse -Force) {
         $entryName = $item.FullName.Substring($stageFull.Length).Replace('\', '/')
         if ($item.PSIsContainer) {
-            # Keep empty folders (e.g. Designer/Plans) as explicit directory entries.
+            # Keep empty folders as explicit directory entries.
             if (-not (Get-ChildItem -Path $item.FullName -Force | Select-Object -First 1)) {
                 [void]$zip.CreateEntry($entryName + '/')
             }
@@ -99,4 +101,4 @@ try {
 
 $zipSizeMb = [Math]::Round((Get-Item $zipPath).Length / 1MB, 1)
 Write-Host "Thunderstore package created: $zipPath ($zipSizeMb MB)" -ForegroundColor Green
-Write-Host "Package includes: $Configuration mod DLL, Designer folder, samples." -ForegroundColor Cyan
+Write-Host "Package includes: $Configuration mod DLL, samples." -ForegroundColor Cyan

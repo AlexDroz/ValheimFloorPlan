@@ -1,8 +1,8 @@
 {
   "name": "ValheimFloorPlan",
-  "version_number": "2.1.6",
+  "version_number": "2.1.7",
   "website_url": "https://github.com/AlexDroz/ValheimFloorPlan",
-  "description": "Valheim Floor Plan mod with in-game terrain-aware placement plus bundled Floor Plan Designer web app for creating .vfp plans.",
+  "description": "Valheim Floor Plan mod with in-game terrain-aware placement Design .vfp plans in the free online Floor Plan Designer.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360"
   ]

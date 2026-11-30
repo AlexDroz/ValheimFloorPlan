@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.7
+
+- **The Designer is now online:** open it at https://alexdroz.github.io/ValheimFloorPlan/ — no install, no local web server or scripts to run. It still runs entirely in your browser and your plans stay on your computer.
+- The Designer is no longer bundled in the Thunderstore package, which now contains only the mod DLL and sample plans. The Designer source remains available on [GitHub](https://github.com/AlexDroz/ValheimFloorPlan/tree/master/Designer) for anyone who prefers to run it locally.
+- No gameplay changes from 2.1.6.
+
 ## 2.1.6
 
 - **Compatibility update for the latest Valheim release.** The game update changed several internal APIs, which stopped the mod from working. This release restores full functionality on the current game version:
