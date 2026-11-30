@@ -10,17 +10,20 @@
   <div class="app-shell">
     <aside class="panel">
       <h1>Valheim Floor Plan Designer</h1>
-      <p class="sub">v2.1.7</p>
+      <div class="sub-row">
+        <p class="sub">v2.1.7</p>
+        <button id="helpBtn" class="help-btn" title="Open the Designer guide">Help</button>
+      </div>
 
       <section class="group">
         <h2>File</h2>
         <div class="btn-row">
-          <button id="newBtn">New</button>
-          <button id="clearBtn">Clear</button>
-          <button id="openBtn">Open</button>
-          <button id="saveBtn">Save</button>
-          <button id="saveAsBtn">Save As</button>
-          <button id="helpBtn">Help</button>
+          <button id="newBtn" title="Start a new plan on the active level">New</button>
+          <button id="openBtn" title="Open a .vfp plan into the active level, or a .vpfset bundle into all levels">Open</button>
+          <button id="saveBtn" title="Save the active level as a .vfp">Save</button>
+          <button id="saveAsBtn" title="Save the active level as a new .vfp">Save As</button>
+          <button id="clearBtn" title="Remove all pieces from the active level">Clear</button>
+          <button id="closeAllBtn" title="Close all levels and any open bundle, checking for unsaved changes first">Close</button>
         </div>
         <p id="status" class="status">Ready.</p>
         <div class="bundle-block">
@@ -106,6 +109,12 @@
       <p class="canvas-help">MB1 Place | Del/Backspace Remove | MB2/Esc Cancel | Arrows Rotate | Alt+1/2/3 Switch Level | Red dashed = overlap</p>
     </main>
   </div>
+
+  <dialog id="choiceDialog" class="choice-dialog">
+    <h3 id="choiceTitle"></h3>
+    <p id="choiceMessage"></p>
+    <div id="choiceButtons" class="choice-buttons"></div>
+  </dialog>
 
   <script src="vpfset.js"></script>
   <script src="app.js"></script>

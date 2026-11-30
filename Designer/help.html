@@ -196,9 +196,10 @@
       <ul>
         <li><code>New</code>: clears current design.</li>
         <li><code>Clear</code>: removes all pieces from the current grid but keeps current rows and columns.</li>
-        <li><code>Open</code>: loads a <code>.vfp</code> file.</li>
+        <li><code>Open</code>: loads a <code>.vfp</code> file into the active level, or a <code>.vpfset</code> bundle into all levels.</li>
         <li><code>Save</code>: writes to the currently opened/saved file handle.</li>
         <li><code>Save As</code>: choose a new output file.</li>
+        <li><code>Close</code>: closes all three levels and any open bundle and resets the Designer. If anything is unsaved it asks first: save (the bundle, or each unsaved level) and close, discard and close, or cancel. If a save is canceled, nothing is closed.</li>
       </ul>
       <p class="muted">In Chrome/Edge, the app can remember your last folder for Open/Save dialogs.</p>
     </div>

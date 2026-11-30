@@ -1837,6 +1837,124 @@ function updateBundleControls() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Choice dialog: a small modal with any number of buttons. Resolves with the
+// clicked button's key, or "cancel" on Escape.
+// ---------------------------------------------------------------------------
+
+const choiceDialog = document.getElementById("choiceDialog");
+
+function askChoice(title, message, buttons) {
+  return new Promise((resolve) => {
+    document.getElementById("choiceTitle").textContent = title;
+    document.getElementById("choiceMessage").textContent = message;
+    const row = document.getElementById("choiceButtons");
+    row.replaceChildren();
+
+    const finish = (key) => {
+      choiceDialog.removeEventListener("cancel", onCancel);
+      if (choiceDialog.open) choiceDialog.close();
+      resolve(key);
+    };
+    const onCancel = (ev) => {
+      ev.preventDefault();
+      finish("cancel");
+    };
+    choiceDialog.addEventListener("cancel", onCancel);
+
+    for (const b of buttons) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = b.label;
+      if (b.className) btn.className = b.className;
+      btn.addEventListener("click", () => finish(b.key));
+      row.appendChild(btn);
+    }
+    choiceDialog.showModal();
+    // Focus the safe option so a stray Enter never discards work.
+    const cancelBtn = Array.from(row.children).find((_, i) => buttons[i].key === "cancel");
+    (cancelBtn || row.firstChild)?.focus();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Close: clear every level, the open bundle and all file state, after
+// checking for unsaved work.
+// ---------------------------------------------------------------------------
+
+function resetAllFiles() {
+  cancelActiveInteractions();
+  state.layouts = [createEmptyLayout(), createEmptyLayout(), createEmptyLayout()];
+  state.overlayEnabled = [false, false, false];
+  state.bundle = null;
+  state.flexiWall = { phase: "idle", col1: 0, row1: 0, dragging: false, dragIndex: -1, dragMoved: false, dragJustEnded: false };
+  state.hover = { col: -1, row: -1, flexiWallIndex: -1 };
+  loadLayoutIntoState(0);
+  updateLevelButtons();
+  updateBundleControls();
+  markDirty(false);
+  draw();
+  setStatus("Closed. Ready.");
+}
+
+async function saveDirtyLevels() {
+  persistActiveLayout();
+  const startIndex = state.activeLayoutIndex;
+  for (let i = 0; i < MAX_LAYOUT_LEVELS; i += 1) {
+    if (!state.layouts[i].dirty) continue;
+    switchLayout(i);
+    await saveVfp();
+    persistActiveLayout();
+    if (state.layouts[i].dirty) return false; // save canceled or failed
+  }
+  switchLayout(startIndex);
+  return true;
+}
+
+async function closeAll() {
+  persistActiveLayout();
+  const dirtyLevels = state.layouts
+    .map((layout, i) => (layout.dirty ? `Level ${i + 1}` : null))
+    .filter(Boolean);
+
+  if (state.bundle?.dirty) {
+    const choice = await askChoice(
+      "Unsaved bundle changes",
+      `${state.bundle.fileName} has changes that have not been saved to the bundle. Save them before closing?`,
+      [
+        { key: "save", label: "Save Bundle & Close", className: "bundle-btn" },
+        { key: "discard", label: "Discard & Close", className: "danger-btn" },
+        { key: "cancel", label: "Cancel" },
+      ],
+    );
+    if (choice === "cancel") return;
+    if (choice === "save") {
+      await saveBundle();
+      if (state.bundle?.dirty) {
+        setStatus("Close canceled: the bundle was not saved.");
+        return;
+      }
+    }
+  } else if (dirtyLevels.length > 0) {
+    const choice = await askChoice(
+      "Unsaved changes",
+      `${dirtyLevels.join(", ")} ${dirtyLevels.length === 1 ? "has" : "have"} unsaved changes. Save before closing?`,
+      [
+        { key: "save", label: dirtyLevels.length === 1 ? "Save & Close" : "Save Levels & Close" },
+        { key: "discard", label: "Discard & Close", className: "danger-btn" },
+        { key: "cancel", label: "Cancel" },
+      ],
+    );
+    if (choice === "cancel") return;
+    if (choice === "save" && !(await saveDirtyLevels())) {
+      setStatus("Close canceled: not every level was saved.");
+      return;
+    }
+  }
+
+  resetAllFiles();
+}
+
 function confirmDirty(actionName) {
   if (!state.dirty) return true;
   const levelLabel = `Level ${state.activeLayoutIndex + 1}`;
@@ -2238,6 +2356,7 @@ document.getElementById("openBtn").addEventListener("click", async () => {
 });
 document.getElementById("saveBtn").addEventListener("click", saveVfp);
 document.getElementById("saveAsBtn").addEventListener("click", saveAsVfp);
+document.getElementById("closeAllBtn").addEventListener("click", closeAll);
 document.getElementById("saveBundleBtn").addEventListener("click", saveBundle);
 document.getElementById("saveBundleAsBtn").addEventListener("click", saveBundleAs);
 document.getElementById("helpBtn").addEventListener("click", () => {
@@ -2292,6 +2411,9 @@ canvas.addEventListener("wheel", (ev) => {
 }, { passive: false });
 
 window.addEventListener("keydown", (ev) => {
+  // While a modal dialog is open, leave keys to the dialog (Escape = Cancel).
+  if (choiceDialog.open) return;
+
   if (ev.key === "Escape") {
     cancelActiveInteractions();
     return;
