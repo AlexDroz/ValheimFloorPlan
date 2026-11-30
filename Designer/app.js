@@ -208,6 +208,9 @@ function setStatus(msg) {
 
 function markDirty(isDirty = true) {
   state.dirty = isDirty;
+  // Level dirty and bundle dirty are tracked separately: saving a level as a
+  // .vfp clears the level flag but leaves the bundle unsaved until Save Bundle.
+  if (isDirty) markBundleChanged();
   const levelLabel = `L${state.activeLayoutIndex + 1}`;
   const file = state.fileName || "Untitled";
   setStatus(`${levelLabel}: ${file}${state.dirty ? " *" : ""}`);
@@ -1541,6 +1544,7 @@ async function openVfp() {
       colsInput.value = String(state.cols);
       rowsInput.value = String(state.rows);
       markDirty(false);
+      markBundleChanged(); // level content replaced: bundle now differs from disk
       draw();
       return;
     }
@@ -1569,6 +1573,7 @@ async function openVfp() {
       colsInput.value = String(state.cols);
       rowsInput.value = String(state.rows);
       markDirty(false);
+      markBundleChanged(); // level content replaced: bundle now differs from disk
       draw();
     };
     input.click();
@@ -1666,6 +1671,9 @@ async function openBundleFile(file, handle) {
   if (otherDirty && !window.confirm("Opening a bundle replaces all three levels, and another level has unsaved changes. Continue?")) {
     return;
   }
+  if (state.bundle?.dirty && !window.confirm(`${state.bundle.fileName} has changes not saved to the bundle. Open another bundle anyway?`)) {
+    return;
+  }
 
   const entries = await VpfsetZip.readEntries(await file.arrayBuffer());
   const decoder = new TextDecoder("utf-8");
@@ -1701,7 +1709,7 @@ async function openBundleFile(file, handle) {
   }
 
   const originalLevelCount = levelTexts.reduce((n, t, i) => (t !== null ? i + 1 : n), 1);
-  state.bundle = { fileName: file.name, fileHandle: handle, extraEntries, settingsText, originalLevelCount };
+  state.bundle = { fileName: file.name, fileHandle: handle, extraEntries, settingsText, originalLevelCount, dirty: false };
   if (handle) state.lastPickerHandle = handle;
 
   state.overlayEnabled = [false, false, false];
@@ -1746,9 +1754,18 @@ function bundleSavedMessage(fileName, levelCount) {
   return msg;
 }
 
+function markBundleChanged() {
+  if (!state.bundle || state.bundle.dirty) return;
+  state.bundle.dirty = true;
+  updateBundleControls();
+}
+
+// After Save Bundle: every level and the bundle itself match the file on disk.
 function markAllLayoutsClean() {
   for (const layout of state.layouts) layout.dirty = false;
   markDirty(false);
+  if (state.bundle) state.bundle.dirty = false;
+  updateBundleControls();
 }
 
 async function saveBundleAs() {
@@ -1809,7 +1826,10 @@ function updateBundleControls() {
   document.getElementById("saveBundleAsBtn").disabled = !hasBundle;
   if (!info) return;
   if (hasBundle) {
-    info.textContent = `Bundle: ${state.bundle.fileName} (settings preserved; hover to view)`;
+    info.textContent = state.bundle.dirty
+      ? `Bundle: ${state.bundle.fileName} * (unsaved changes - use Save Bundle)`
+      : `Bundle: ${state.bundle.fileName} (settings preserved; hover to view)`;
+    info.classList.toggle("is-dirty", state.bundle.dirty);
     info.title = state.bundle.settingsText;
   } else {
     info.textContent = "Open a .vpfset bundle to edit its levels.";
@@ -1831,6 +1851,7 @@ function newPlan() {
   state.fileHandle = null;
   state.fileName = "";
   markDirty(false);
+  markBundleChanged();
   draw();
 }
 
@@ -2315,7 +2336,7 @@ window.addEventListener("keydown", (ev) => {
 
 window.addEventListener("beforeunload", (ev) => {
   persistActiveLayout();
-  const hasUnsaved = state.layouts.some((layout) => layout.dirty);
+  const hasUnsaved = state.layouts.some((layout) => layout.dirty) || !!state.bundle?.dirty;
   if (!hasUnsaved) return;
   ev.preventDefault();
   ev.returnValue = "";

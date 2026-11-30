@@ -173,6 +173,53 @@ button.is-active {
   min-height: 1.2rem;
 }
 
+.status.is-dirty {
+  color: #fbbf24;
+}
+
+/* Preset bundle controls: separated from the per-level File buttons and
+   tinted amber (same family as the unsaved-bundle marker above). */
+.bundle-block {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(251, 191, 36, 0.28);
+}
+
+.bundle-heading {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #d4a72c;
+}
+
+.bundle-block .status {
+  margin-bottom: 0;
+}
+
+button.bundle-btn {
+  background: rgba(180, 120, 20, 0.22);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  white-space: nowrap;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+button.bundle-btn:hover:not(:disabled) {
+  background: rgba(180, 120, 20, 0.38);
+}
+
+button.bundle-btn:disabled {
+  background: rgba(46, 51, 63, 0.5);
+  border-color: var(--border);
+  color: var(--ink-dim);
+  cursor: default;
+  opacity: 0.6;
+  transform: none;
+}
+
 .level-switcher {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
