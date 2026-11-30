@@ -35,6 +35,9 @@ const state = {
   flexiWall: { phase: "idle", col1: 0, row1: 0, dragging: false, dragIndex: -1, dragMoved: false, dragJustEnded: false },
   selectedPieceIndex: -1,
   pieceDrag: { active: false, index: -1, moved: false, suppressClick: false },
+  // Open .vpfset bundle, or null. The bundle's settings.json and any other
+  // non-level entries are kept as raw bytes and written back unchanged.
+  bundle: null, // { fileName, fileHandle, extraEntries: [{ name, data }], settingsText, originalLevelCount }
 };
 
 const pieceColors = {
@@ -1493,9 +1496,9 @@ function parseVfp(text) {
   return next;
 }
 
-function serializeVfp() {
-  const lines = [`cols=${state.cols}`, `rows=${state.rows}`];
-  for (const p of state.pieces) {
+function serializeVfp(layout = state) {
+  const lines = [`cols=${layout.cols}`, `rows=${layout.rows}`];
+  for (const p of layout.pieces) {
     if (p.type === "FlexiWall") {
       const fmt = v => Math.round(v * 1000) / 1000;
       lines.push(`flexiwall,${fmt(p.x1)},${fmt(p.y1)},${fmt(p.x2)},${fmt(p.y2)},${fmt(p.mx)},${fmt(p.my)}`);
@@ -1511,7 +1514,10 @@ async function openVfp() {
     if (window.showOpenFilePicker) {
       const openOptions = {
         id: VFP_PICKER_ID,
-        types: [{ description: "Valheim Floor Plan", accept: { "text/plain": [".vfp"] } }],
+        types: [{
+          description: "Valheim Floor Plan or Preset Bundle",
+          accept: { "application/octet-stream": [".vfp", ...BUNDLE_EXTENSIONS] },
+        }],
         multiple: false,
       };
       openOptions.startIn = state.lastPickerHandle || "documents";
@@ -1520,6 +1526,10 @@ async function openVfp() {
         ...openOptions,
       });
       const file = await handle.getFile();
+      if (isBundleFileName(file.name)) {
+        await openBundleFile(file, handle);
+        return;
+      }
       const text = await file.text();
       const parsed = parseVfp(text);
       state.cols = parsed.cols;
@@ -1537,10 +1547,18 @@ async function openVfp() {
 
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".vfp,text/plain";
+    input.accept = [".vfp", ...BUNDLE_EXTENSIONS].join(",");
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
+      if (isBundleFileName(file.name)) {
+        try {
+          await openBundleFile(file, null);
+        } catch (err) {
+          setStatus(`Open bundle failed: ${err.message || String(err)}`);
+        }
+        return;
+      }
       const text = await file.text();
       const parsed = parseVfp(text);
       state.cols = parsed.cols;
@@ -1610,6 +1628,192 @@ async function saveVfp() {
     await saveAsVfp();
   } catch (err) {
     setStatus(`Save failed: ${String(err)}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// .vpfset preset bundles (zip: level1-3.vfp + settings.json from the mod).
+// Levels are loaded into L1-L3; settings.json is never edited here and is
+// written back byte-for-byte on Save Bundle.
+// ---------------------------------------------------------------------------
+
+const BUNDLE_EXTENSIONS = [".vpfset", ".vfpset"]; // .vfpset = legacy name the mod still reads
+const LEVEL_ENTRY_RE = /^level([123])\.vfp$/i;
+
+function isBundleFileName(name) {
+  const lower = String(name || "").toLowerCase();
+  return BUNDLE_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+
+function bundleBaseName(fileName) {
+  return String(fileName || "bundle").replace(/\.(vpfset|vfpset)$/i, "");
+}
+
+function zipEntryBaseName(name) {
+  const parts = name.split(/[\\/]/);
+  return parts[parts.length - 1];
+}
+
+function readBundleSetting(key) {
+  if (!state.bundle) return null;
+  const match = state.bundle.settingsText.match(new RegExp(`^\\s*${key}\\s*=\\s*(.*?)\\s*$`, "mi"));
+  return match ? match[1] : null;
+}
+
+async function openBundleFile(file, handle) {
+  persistActiveLayout();
+  const otherDirty = state.layouts.some((layout, i) => i !== state.activeLayoutIndex && layout.dirty);
+  if (otherDirty && !window.confirm("Opening a bundle replaces all three levels, and another level has unsaved changes. Continue?")) {
+    return;
+  }
+
+  const entries = await VpfsetZip.readEntries(await file.arrayBuffer());
+  const decoder = new TextDecoder("utf-8");
+  const levelTexts = [null, null, null];
+  const extraEntries = [];
+  let settingsText = null;
+
+  for (const entry of entries) {
+    const base = zipEntryBaseName(entry.name);
+    const levelMatch = base.match(LEVEL_ENTRY_RE);
+    if (levelMatch) {
+      levelTexts[parseInt(levelMatch[1], 10) - 1] = decoder.decode(entry.data);
+      continue;
+    }
+    if (base.toLowerCase() === "settings.json") settingsText = decoder.decode(entry.data);
+    extraEntries.push(entry); // settings.json and anything unknown: kept verbatim
+  }
+
+  if (levelTexts[0] === null) throw new Error("bundle does not contain level1.vfp.");
+  if (settingsText === null) throw new Error("bundle does not contain settings.json.");
+
+  const baseName = bundleBaseName(file.name);
+  for (let i = 0; i < MAX_LAYOUT_LEVELS; i += 1) {
+    const layout = createEmptyLayout();
+    if (levelTexts[i] !== null) {
+      const parsed = parseVfp(levelTexts[i]);
+      layout.cols = parsed.cols;
+      layout.rows = parsed.rows;
+      layout.pieces = parsed.pieces;
+      layout.fileName = `${baseName}_Level_${i + 1}.vfp`;
+    }
+    state.layouts[i] = layout;
+  }
+
+  const originalLevelCount = levelTexts.reduce((n, t, i) => (t !== null ? i + 1 : n), 1);
+  state.bundle = { fileName: file.name, fileHandle: handle, extraEntries, settingsText, originalLevelCount };
+  if (handle) state.lastPickerHandle = handle;
+
+  state.overlayEnabled = [false, false, false];
+  loadLayoutIntoState(0);
+  state.selectedPieceIndex = -1;
+  updateLevelButtons();
+  markDirty(false);
+  updateBundleControls();
+  draw();
+
+  const levelCount = levelTexts.filter((t) => t !== null).length;
+  setStatus(`Opened bundle ${file.name}: ${levelCount} level${levelCount === 1 ? "" : "s"} loaded, settings preserved.`);
+}
+
+function buildBundleBytes() {
+  persistActiveLayout();
+  const encoder = new TextEncoder();
+
+  // Write every level the original bundle had, plus any higher level that now
+  // has pieces, so the bundle keeps its structure even if a level is emptied.
+  let lastLevel = state.bundle.originalLevelCount - 1;
+  for (let i = 0; i < MAX_LAYOUT_LEVELS; i += 1) {
+    if (state.layouts[i].pieces.length > 0) lastLevel = Math.max(lastLevel, i);
+  }
+
+  const entries = [];
+  for (let i = 0; i <= lastLevel; i += 1) {
+    entries.push({ name: `level${i + 1}.vfp`, data: encoder.encode(serializeVfp(state.layouts[i])) });
+  }
+  for (const entry of state.bundle.extraEntries) {
+    entries.push({ name: zipEntryBaseName(entry.name), data: entry.data });
+  }
+  return { bytes: VpfsetZip.buildZip(entries), levelCount: lastLevel + 1 };
+}
+
+function bundleSavedMessage(fileName, levelCount) {
+  let msg = `Saved bundle ${fileName}: ${levelCount} level${levelCount === 1 ? "" : "s"}, settings unchanged.`;
+  const configured = parseInt(readBundleSetting("FloorPlanLevels"), 10);
+  if (Number.isInteger(configured) && configured !== levelCount) {
+    msg += ` Note: the bundle's settings build ${configured} level${configured === 1 ? "" : "s"} (FloorPlanLevels=${configured}); change Number of Levels in-game if needed.`;
+  }
+  return msg;
+}
+
+function markAllLayoutsClean() {
+  for (const layout of state.layouts) layout.dirty = false;
+  markDirty(false);
+}
+
+async function saveBundleAs() {
+  if (!state.bundle) return;
+  try {
+    const { bytes, levelCount } = buildBundleBytes();
+
+    if (window.showSaveFilePicker) {
+      const handle = await window.showSaveFilePicker({
+        id: VFP_PICKER_ID,
+        suggestedName: state.bundle.fileName,
+        startIn: state.bundle.fileHandle || state.lastPickerHandle || "documents",
+        types: [{ description: "Valheim Floor Plan Preset Bundle", accept: { "application/zip": [".vpfset"] } }],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(bytes);
+      await writable.close();
+      state.bundle.fileHandle = handle;
+      state.bundle.fileName = (await handle.getFile()).name;
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
+      a.download = state.bundle.fileName;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    markAllLayoutsClean();
+    updateBundleControls();
+    setStatus(bundleSavedMessage(state.bundle.fileName, levelCount));
+  } catch (err) {
+    setStatus(`Save Bundle As canceled or failed: ${String(err)}`);
+  }
+}
+
+async function saveBundle() {
+  if (!state.bundle) return;
+  if (!state.bundle.fileHandle) {
+    await saveBundleAs();
+    return;
+  }
+  try {
+    const { bytes, levelCount } = buildBundleBytes();
+    const writable = await state.bundle.fileHandle.createWritable();
+    await writable.write(bytes);
+    await writable.close();
+    markAllLayoutsClean();
+    setStatus(bundleSavedMessage(state.bundle.fileName, levelCount));
+  } catch (err) {
+    setStatus(`Save Bundle failed: ${String(err)}`);
+  }
+}
+
+function updateBundleControls() {
+  const info = document.getElementById("bundleInfo");
+  const hasBundle = !!state.bundle;
+  document.getElementById("saveBundleBtn").disabled = !hasBundle;
+  document.getElementById("saveBundleAsBtn").disabled = !hasBundle;
+  if (!info) return;
+  if (hasBundle) {
+    info.textContent = `Bundle: ${state.bundle.fileName} (settings preserved; hover to view)`;
+    info.title = state.bundle.settingsText;
+  } else {
+    info.textContent = "Open a .vpfset bundle to edit its levels.";
+    info.title = "";
   }
 }
 
@@ -2013,6 +2217,8 @@ document.getElementById("openBtn").addEventListener("click", async () => {
 });
 document.getElementById("saveBtn").addEventListener("click", saveVfp);
 document.getElementById("saveAsBtn").addEventListener("click", saveAsVfp);
+document.getElementById("saveBundleBtn").addEventListener("click", saveBundle);
+document.getElementById("saveBundleAsBtn").addEventListener("click", saveBundleAs);
 document.getElementById("helpBtn").addEventListener("click", () => {
   window.open("help.html", "_blank", "noopener,noreferrer");
 });
@@ -2119,5 +2325,6 @@ initPieceSwatches();
 syncRotationControlsForCurrentTool();
 loadLayoutIntoState(0);
 updateLevelButtons();
+updateBundleControls();
 draw();
 markDirty(false);

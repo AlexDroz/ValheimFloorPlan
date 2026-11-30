@@ -225,6 +225,17 @@
     </div>
 
     <div class="card">
+      <h2>Preset Bundles (.vpfset)</h2>
+      <ul>
+        <li><strong>Open</strong> accepts <code>.vpfset</code> bundles as well as <code>.vfp</code> plans. A bundle loads its <code>level1-3.vfp</code> into Levels 1-3 in one step.</li>
+        <li>The bundle's mod settings (<code>settings.json</code>: wall heights, scaffolding, roof, terrain and so on) are kept exactly as they were. Hover the bundle name under the File buttons to view them. They can only be changed in-game.</li>
+        <li><strong>Save Bundle</strong> writes all levels back into the open bundle; <strong>Save Bundle As</strong> writes them to a new <code>.vpfset</code> with the same settings.</li>
+        <li>All of the bundle's original levels are always written. A higher level is added if you draw on it, but it is only built in-game if the bundle's <code>FloorPlanLevels</code> setting includes it; the status bar warns you when they differ.</li>
+        <li><strong>Save</strong> / <strong>Save As</strong> still save just the active level as a <code>.vfp</code>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
       <h2>Where to Run the Designer</h2>
       <ul>
         <li><strong>Online (recommended):</strong> <a href="https://alexdroz.github.io/ValheimFloorPlan/" target="_blank" rel="noopener">alexdroz.github.io/ValheimFloorPlan</a> - nothing to install. The app runs entirely in your browser; plans are opened from and saved to your own computer and are never uploaded.</li>

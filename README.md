@@ -49,6 +49,7 @@ Hotkeys are shown read-only in the **Keys** tab and cannot be rebound from withi
 ## Creating Floor Plans
 
 1. Open the **Designer** at **https://alexdroz.github.io/ValheimFloorPlan/** to create or edit a plan. It runs entirely in your browser — your plans are opened from and saved to your own computer, nothing is uploaded. Chrome or Edge is recommended for the best Open/Save experience.
+   The Designer can also open `.vpfset` preset bundles (including the samples): all levels load at once, and **Save Bundle** writes them back with the bundle's mod settings unchanged.
 2. Save/export a `.vfp` file.
 3. Point the mod config `FloorPlanFile` to that `.vfp` file.
 4. In game, press the build hotkey (default F8) and place the design. A terrain snapshot is taken automatically before placement.
